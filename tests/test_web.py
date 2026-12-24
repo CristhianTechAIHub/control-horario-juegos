@@ -8,15 +8,18 @@ from pathlib import Path
 from threading import Thread
 
 import pytest
+from conftest import puerto_libre
 from flask.testing import FlaskClient
 from werkzeug.test import TestResponse
 
 from control_horario.adaptadores.contrasena import ContrasenaError
+from control_horario.ajustes import Ajustes
+from control_horario.config import guardar_config
 from control_horario.web.aplicacion import crear_app
 from control_horario.web.servidor import crear_servidor
 from test_bucle import CONFIG, Escena, hora
 
-PUERTO = CONFIG.puerto_web
+PUERTO = puerto_libre()  # el servicio instalado puede estar usando el 8765
 BASE = f"http://127.0.0.1:{PUERTO}"
 CORRECTA = "ficticia-correcta"
 
@@ -26,8 +29,15 @@ class Pagina:
         self.ahora: datetime = hora("21:45")
         self.escena = Escena(carpeta)
         self.sin_hash = False
+        self.ruta_config = carpeta / "config.yaml"
+        guardar_config(self.ruta_config, CONFIG)
         self.app = crear_app(
-            self.escena.control, self.verificar, PUERTO, self.escena.registro, lambda: self.ahora
+            self.escena.control,
+            Ajustes(self.ruta_config, self.escena.control),
+            self.verificar,
+            PUERTO,
+            self.escena.registro,
+            lambda: self.ahora,
         )
         self.cliente: FlaskClient = self.app.test_client()
 
@@ -36,8 +46,8 @@ class Pagina:
             raise ContrasenaError("todavía no se ha definido la contraseña")
         return contrasena == CORRECTA
 
-    def ver(self) -> str:
-        return self.cliente.get("/", base_url=BASE).text
+    def ver(self, ruta: str = "/") -> str:
+        return self.cliente.get(ruta, base_url=BASE).text
 
     def token(self) -> str:
         encontrado = re.search(r'name="csrf" value="([^"]+)"', self.ver())
@@ -109,7 +119,7 @@ def test_contrasena_sin_definir(pagina: Pagina, caplog: pytest.LogCaptureFixture
     pagina.sin_hash = True
     assert "Avisa a un administrador" in pagina.pausar(CORRECTA)
     assert not pagina.pausada()
-    assert "Pausa no disponible" in caplog.text
+    assert "Contraseña no disponible" in caplog.text
 
 
 @pytest.mark.parametrize("ruta", ["/prorroga", "/pausa"])
@@ -151,14 +161,11 @@ def test_cabeceras_y_cookie(pagina: Pagina) -> None:
 
 
 def test_rechaza_formularios_enormes(pagina: Pagina) -> None:
-    assert pagina.enviar("/pausa", contrasena="x" * 10_000).status_code == 413
+    assert pagina.enviar("/pausa", contrasena="x" * 20_000).status_code == 413
 
 
 def test_servidor_real_solo_local_y_exclusivo(pagina: Pagina) -> None:
-    try:
-        servidor = crear_servidor(pagina.app, PUERTO)
-    except OSError:
-        pytest.skip(f"el puerto {PUERTO} está ocupado")
+    servidor = crear_servidor(pagina.app, PUERTO)
     hilo = Thread(target=servidor.run, daemon=True)
     hilo.start()
     try:

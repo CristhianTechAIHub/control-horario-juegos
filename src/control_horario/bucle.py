@@ -57,6 +57,14 @@ class Control:
         self._prorroga_en = self._leer_prorroga()
         self._pausa_hasta: datetime | None = None  # solo en memoria
 
+    @property
+    def config(self) -> Config:
+        return self._config
+
+    def cambiar_config(self, config: Config) -> None:
+        """Aplica horarios y programas nuevos; el puerto y el intervalo exigen reiniciar."""
+        self._config = config
+
     def limite(self, ahora: datetime) -> datetime:
         """Límite de la noche en curso o de la próxima, con la prórroga incluida."""
         return self._limite_de(self._noche(ahora))

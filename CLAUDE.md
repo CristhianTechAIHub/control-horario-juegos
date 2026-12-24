@@ -105,4 +105,10 @@ Desde esta carpeta, en PowerShell:
 - Pausa: con contraseña, de 30 min, 1 h o toda la noche. Solo en memoria; vence al terminar
   el rango o al reiniciar el servicio. Nunca detiene el servicio. Si vence dentro del rango,
   se avisa 10 y 2 min antes. Una pausa nueva reemplaza a la anterior.
+- Ajustes: la página cambia horas y programas con la misma contraseña que la pausa. Valida,
+  guarda el YAML y lo aplica sin reiniciar; si algo falla, no cambia nada. Los demás valores
+  solo se editan en el archivo.
+- No se aceptan programas esenciales de Windows en la lista, y el control nunca se cierra a sí
+  mismo aunque se añada `python.exe`.
+- El rango no puede empezar a las 00:00, porque debe cruzar la medianoche: se usa 23:59.
 - El YAML se lee al arrancar. Si es inválido, el servicio no arranca y registra el motivo.

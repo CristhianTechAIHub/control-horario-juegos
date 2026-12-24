@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ajustes · Control de horario de juegos</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+<main>
+  <p><a href="{{ url_for('inicio') }}">Volver</a></p>
+  <h1>Ajustes</h1>
+  {% if error %}
+  <p class="mensaje" role="alert">{{ error }}</p>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('guardar_ajustes') }}">
+    <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+
+    <fieldset>
+      <legend>Noches de domingo a jueves</legend>
+      <label for="semana_inicio">Cerrar desde</label>
+      <input id="semana_inicio" name="semana_inicio" type="time" value="{{ valores.semana_inicio }}" required>
+      <label for="semana_fin">Hasta la mañana siguiente</label>
+      <input id="semana_fin" name="semana_fin" type="time" value="{{ valores.semana_fin }}" required>
+    </fieldset>
+
+    <fieldset>
+      <legend>Noches de viernes y sábado</legend>
+      <label for="finde_inicio">Cerrar desde</label>
+      <input id="finde_inicio" name="finde_inicio" type="time" value="{{ valores.finde_inicio }}" required>
+      <label for="finde_fin">Hasta la mañana siguiente</label>
+      <input id="finde_fin" name="finde_fin" type="time" value="{{ valores.finde_fin }}" required>
+    </fieldset>
+    <p>Para empezar a medianoche, usa las 23:59.</p>
+
+    <fieldset>
+      <legend>Programas que se cierran</legend>
+      <label for="juegos">Un ejecutable por línea, por ejemplo REPO.exe</label>
+      <textarea id="juegos" name="juegos" rows="8" spellcheck="false" required>
+{{ valores.juegos | join("\n") }}</textarea>
+      <p>El nombre exacto aparece en Administrador de tareas, pestaña Detalles.</p>
+    </fieldset>
+
+    <label for="contrasena">Contraseña de un adulto</label>
+    <input id="contrasena" name="contrasena" type="password" maxlength="128"
+           autocomplete="off" required>
+    <button>Guardar cambios</button>
+  </form>
+</main>
+</body>
+</html>

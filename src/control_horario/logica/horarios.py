@@ -22,7 +22,7 @@ class Rango:
         if self.fin >= self.inicio:
             raise ValueError(
                 f"el rango {self.inicio:%H:%M}-{self.fin:%H:%M} debe cruzar la "
-                "medianoche (fin menor que inicio)"
+                "medianoche; para empezar a las 00:00 usa 23:59"
             )
 
 

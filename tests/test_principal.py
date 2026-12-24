@@ -9,7 +9,7 @@ from threading import Event, Thread
 
 import pytest
 import yaml
-from conftest import Lanzar
+from conftest import Lanzar, puerto_libre
 
 from control_horario import cli, principal, rutas
 from control_horario.adaptadores import servicio
@@ -28,6 +28,7 @@ def zona_donde_es_la_una() -> str:
 def escribir_config(datos: Path, juego: str) -> int:
     config = yaml.safe_load(EJEMPLO.read_text(encoding="utf-8"))
     config.update(zona_horaria=zona_donde_es_la_una(), intervalo_seg=1, juegos=[juego])
+    config["puerto_web"] = puerto_libre()
     config["horarios"]["viernes_y_sabado"] = config["horarios"]["domingo_a_jueves"]
     (datos / rutas.CONFIG).write_text(yaml.safe_dump(config), encoding="utf-8")
     return int(config["puerto_web"])

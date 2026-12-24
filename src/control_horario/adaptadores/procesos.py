@@ -4,6 +4,7 @@ Solo se consulta el nombre de cada proceso. No se usan `cmdline()` ni `environ()
 porque leen la memoria del proceso, algo que un anti-cheat puede considerar sospechoso.
 """
 
+import os
 import time
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -36,7 +37,8 @@ def buscar_juegos(nombres: Iterable[str]) -> list[Juego]:
     abiertos = []
     for proceso in psutil.process_iter(["name"]):
         nombre = proceso.info["name"]  # None si Windows no permite consultarlo
-        if nombre and nombre.casefold() in buscados:
+        # El propio control se llama python.exe: no debe cerrarse a sí mismo.
+        if nombre and nombre.casefold() in buscados and proceso.pid != os.getpid():
             abiertos.append(Juego(nombre, proceso))
     return abiertos
 

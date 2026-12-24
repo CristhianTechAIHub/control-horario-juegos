@@ -2,6 +2,7 @@
 
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import uuid
@@ -11,6 +12,12 @@ from pathlib import Path
 import pytest
 
 Lanzar = Callable[[str], subprocess.Popen[bytes]]
+
+
+def puerto_libre() -> int:
+    with socket.socket() as enlace:
+        enlace.bind(("127.0.0.1", 0))
+        return int(enlace.getsockname()[1])
 
 
 @pytest.fixture

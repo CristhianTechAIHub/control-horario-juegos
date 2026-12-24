@@ -28,7 +28,7 @@ def proteger(app: Flask, puerto: int) -> None:
         SECRET_KEY=secrets.token_hex(32),
         SESSION_COOKIE_NAME="control_horario",
         SESSION_COOKIE_SAMESITE="Strict",
-        MAX_CONTENT_LENGTH=4096,
+        MAX_CONTENT_LENGTH=16_384,
     )
 
     @app.before_request

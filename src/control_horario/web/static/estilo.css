@@ -5,6 +5,9 @@ h1 { font-size: 1.5rem; line-height: 1.25; }
 h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
 section { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid GrayText; }
 label { display: block; margin-top: .75rem; }
-input, select, button { box-sizing: border-box; width: 100%; padding: .6rem; font: inherit; }
+input, select, textarea, button { box-sizing: border-box; width: 100%; padding: .6rem; font: inherit; }
 button { margin-top: 1rem; font-weight: 600; cursor: pointer; }
+fieldset { margin: 1.5rem 0 0; padding: .5rem 1rem 1rem; border: 1px solid GrayText; }
+textarea { resize: vertical; }
+.pie { margin-top: 2rem; }
 .mensaje { padding: .75rem 1rem; border: 2px solid Highlight; border-radius: .25rem; }

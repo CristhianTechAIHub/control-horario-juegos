@@ -1,5 +1,6 @@
 """Lectura y validación estricta de la configuración YAML."""
 
+import os
 import re
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
@@ -27,6 +28,21 @@ PUERTO_MINIMO, PUERTO_MAXIMO = 1024, 65535
 NOMBRE_EXE = re.compile(r'[^\\/:*?"<>|\x00-\x1f]+\.exe', re.IGNORECASE)
 
 
+CABECERA = """\
+# Las horas van entre comillas y en formato de 24 horas. El rango debe cruzar la medianoche
+# y pertenece al día en que empieza. La página local reescribe este archivo al guardar.
+"""
+# Cerrarlos dejaría Windows inutilizable o sin antivirus.
+PROGRAMAS_DE_WINDOWS = frozenset(
+    f"{nombre}.exe"
+    for nombre in (
+        "conhost csrss dwm explorer fontdrvhost logonui lsaiso lsass msmpeng runtimebroker "
+        "securityhealthservice services sihost smss spoolsv svchost taskmgr userinit wininit "
+        "winlogon"
+    ).split()
+)
+
+
 class ConfigInvalida(Exception):
     """La configuración no se puede usar; el mensaje indica qué corregir."""
 
@@ -42,19 +58,61 @@ class Config:
 
 
 def cargar_config(ruta: Path) -> Config:
+    return validar_datos(leer_datos(ruta))
+
+
+def interpretar_config(texto: str) -> Config:
+    return validar_datos(_datos_de(texto))
+
+
+def leer_datos(ruta: Path) -> Any:
+    """Contenido del YAML, sin validar."""
     try:
         texto = ruta.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError) as error:
         raise ConfigInvalida(f"no se pudo leer {ruta}: {error}") from error
-    return interpretar_config(texto)
+    return _datos_de(texto)
 
 
-def interpretar_config(texto: str) -> Config:
+def _datos_de(texto: str) -> Any:
     try:
-        datos = yaml.safe_load(texto)
+        return yaml.safe_load(texto)
     except (yaml.YAMLError, ValueError) as error:
         raise ConfigInvalida(f"YAML mal formado: {error}") from error
 
+
+def guardar_config(ruta: Path, config: Config) -> None:
+    """Escribe en un archivo temporal y lo renombra, para no dejarlo a medias."""
+    temporal = ruta.with_suffix(".tmp")
+    with temporal.open("w", encoding="utf-8") as archivo:
+        archivo.write(_a_yaml(config))
+        archivo.flush()
+        os.fsync(archivo.fileno())
+    temporal.replace(ruta)
+
+
+def _a_yaml(config: Config) -> str:
+    semana, finde = config.horario.domingo_a_jueves, config.horario.viernes_y_sabado
+    datos = {
+        "zona_horaria": str(config.horario.zona),
+        "horarios": {
+            "domingo_a_jueves": _horas(semana),
+            "viernes_y_sabado": _horas(finde),
+        },
+        "avisos_min": list(config.avisos_min),
+        "prorroga_min": config.prorroga_min,
+        "intervalo_seg": config.intervalo_seg,
+        "puerto_web": config.puerto_web,
+        "juegos": list(config.juegos),
+    }
+    return CABECERA + yaml.safe_dump(datos, allow_unicode=True, sort_keys=False)
+
+
+def _horas(rango: Rango) -> dict[str, str]:
+    return {"inicio": f"{rango.inicio:%H:%M}", "fin": f"{rango.fin:%H:%M}"}
+
+
+def validar_datos(datos: Any) -> Config:
     raiz = _mapa(datos, "configuración", CLAVES)
     horario = _horario(raiz["horarios"], _zona(raiz["zona_horaria"]))
     prorroga = _entero(raiz["prorroga_min"], "prorroga_min", _duracion_minima_min(horario) - 1)
@@ -156,4 +214,6 @@ def _juegos(valor: Any) -> tuple[str, ...]:
 def _nombre_exe(valor: Any) -> str:
     if not isinstance(valor, str) or valor != valor.strip() or not NOMBRE_EXE.fullmatch(valor):
         raise ConfigInvalida(f"juegos: se esperaba un nombre como juego.exe, sin ruta, no {valor!r}")
+    if valor.casefold() in PROGRAMAS_DE_WINDOWS:
+        raise ConfigInvalida(f"juegos: {valor} es un programa de Windows y no se puede cerrar")
     return valor

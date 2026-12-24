@@ -14,6 +14,7 @@ from control_horario.adaptadores.contrasena import verificar
 from control_horario.adaptadores.mensajes import mostrar_mensaje
 from control_horario.adaptadores.procesos import buscar_juegos, cerrar_juegos
 from control_horario.adaptadores.registro import crear_registro
+from control_horario.ajustes import Ajustes
 from control_horario.bucle import Adaptadores, Control, ejecutar
 from control_horario.config import Config, ConfigInvalida, cargar_config
 from control_horario.web.aplicacion import crear_app
@@ -34,7 +35,13 @@ def funcionar(datos: Path, parada: Event) -> None:
         registro=registro,
     )
     control = Control(config, adaptadores)
-    app = crear_app(control, partial(verificar, datos / rutas.HASH), config.puerto_web, registro)
+    app = crear_app(
+        control,
+        Ajustes(datos / rutas.CONFIG, control),
+        partial(verificar, datos / rutas.HASH),
+        config.puerto_web,
+        registro,
+    )
     web = Thread(target=_atender_web, args=(app, config.puerto_web, parada, registro), daemon=True)
     web.start()
     ejecutar(control, config.intervalo_seg, parada, registro)
