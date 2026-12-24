@@ -28,7 +28,8 @@ Desde esta carpeta, en PowerShell:
 2. Detección y cierre de procesos, probando con un proceso ficticio lanzado por la prueba. **(hecho)**
 3. Avisos, prórroga, mensaje y log. **(hecho)**
 4. Página local y pausa con contraseña. **(hecho)**
-5. Servicio, instalador, permisos, desinstalador y README.
+5. Servicio, instalador, permisos, desinstalador y README. **(escrito; falta probarlo como
+   administrador)**
 
 ## Límites que no se negocian
 
@@ -68,9 +69,23 @@ Desde esta carpeta, en PowerShell:
 - `Referrer-Policy` debe ser `same-origin`: con `no-referrer` el navegador envía
   `Origin: null` y la comprobación de origen rechazaría los formularios.
 - Contraseña como hash Argon2, definida con un comando interactivo de administrador (getpass).
-- Programa en Program Files, con un entorno de Python (no PyInstaller, por los falsos
-  positivos del antivirus). Datos en ProgramData. Solo administradores y SYSTEM pueden
-  modificarlos, y la cuenta estándar no puede leer el hash.
+- `src/control_horario/principal.py`: arranca todo sin depender del servicio, para probarlo.
+  Si la web falla, los cierres siguen y la web se reintenta cada minuto.
+- `adaptadores/servicio.py`: lo ejecuta `python.exe` directamente. No usar el `python.exe` de
+  un venv: es un lanzador que crea otro proceso, y el que Windows inicia debe ser el servicio.
+- Configuración inválida: el servicio termina con error y Windows no lo reinicia. Fallo
+  inesperado: el proceso sale sin avisar a Windows, que lo reinicia a los 5, 30 y 60 s.
+- Programa en `C:\Program Files\ControlHorarioJuegos`, con el Python embebido oficial
+  (SHA-256 fijo) y versiones fijas en `instalador/requisitos.txt`. No se usa PyInstaller, por
+  los falsos positivos del antivirus.
+- El Python instalado se ejecuta siempre con `-I`: sin él cargaría también los paquetes de
+  `AppData\Roaming` del usuario.
+- Datos en `C:\ProgramData\ControlHorarioJuegos`. Solo administradores y SYSTEM pueden
+  modificarlos. La cuenta estándar puede leer la configuración y el log, pero no la carpeta
+  `privado`, donde está el hash: el permiso va en la carpeta porque el archivo se reemplaza
+  al cambiar la contraseña.
+- `instalador/preparar.ps1` no necesita administrador; `instalar.ps1` y `desinstalar.ps1` sí.
+  Los `.ps1` se guardan en UTF-8 con BOM, que PowerShell 5.1 necesita para las tildes.
 
 ## Comportamiento
 

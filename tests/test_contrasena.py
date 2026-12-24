@@ -54,10 +54,11 @@ def test_comando(
 ) -> None:
     pendientes = iter(respuestas)
     monkeypatch.setattr(rutas, "DATOS", tmp_path)
-    monkeypatch.setattr(rutas, "HASH", tmp_path / "contrasena.hash")
+    ruta_hash = tmp_path / rutas.HASH
+    ruta_hash.parent.mkdir()
     monkeypatch.setattr(cli.shell, "IsUserAnAdmin", lambda: admin)
     monkeypatch.setattr(cli, "getpass", lambda _: next(pendientes))
     assert cli.main(["definir-contrasena"]) == codigo
     texto = capsys.readouterr().out
     assert salida in texto and FICTICIA not in texto
-    assert rutas.HASH.exists() == (codigo == 0)
+    assert ruta_hash.exists() == (codigo == 0)
