@@ -1,0 +1,10 @@
+:root { color-scheme: light dark; }
+body { margin: 0; font: 1rem/1.5 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 30rem; margin: 0 auto; padding: 2rem 1rem; }
+h1 { font-size: 1.5rem; line-height: 1.25; }
+h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+section { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid GrayText; }
+label { display: block; margin-top: .75rem; }
+input, select, button { box-sizing: border-box; width: 100%; padding: .6rem; font: inherit; }
+button { margin-top: 1rem; font-weight: 600; cursor: pointer; }
+.mensaje { padding: .75rem 1rem; border: 2px solid Highlight; border-radius: .25rem; }

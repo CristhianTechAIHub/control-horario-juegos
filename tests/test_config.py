@@ -31,6 +31,7 @@ def test_carga_el_ejemplo() -> None:
     assert config.avisos_min == (30, 10, 2)
     assert config.prorroga_min == 15
     assert config.intervalo_seg == 20
+    assert config.puerto_web == 8765
     assert config.juegos == (
         "League of Legends.exe",
         "VALORANT-Win64-Shipping.exe",
@@ -78,6 +79,8 @@ def test_acepta_bom_del_bloc_de_notas(tmp_path: Path) -> None:
         ("prorroga_min", 450, "prorroga_min"),  # tan larga como la noche más corta
         ("intervalo_seg", 0, "intervalo_seg"),
         ("intervalo_seg", 61, "intervalo_seg"),
+        ("puerto_web", 80, "puerto_web"),
+        ("puerto_web", 65536, "puerto_web"),
         ("juegos", [], "juegos"),
         ("juegos", "REPO.exe", "juegos"),
         ("juegos", ["REPO"], "juegos"),
@@ -96,7 +99,7 @@ def test_rechaza_valores_invalidos(ruta: str, valor: Any, mensaje: str) -> None:
 
 @pytest.mark.parametrize(
     "clave",
-    ["zona_horaria", "horarios", "avisos_min", "prorroga_min", "intervalo_seg", "juegos"],
+    ["zona_horaria", "horarios", "avisos_min", "prorroga_min", "intervalo_seg", "puerto_web", "juegos"],
 )
 def test_rechaza_claves_faltantes(clave: str) -> None:
     datos = yaml.safe_load(EJEMPLO.read_text(encoding="utf-8"))

@@ -107,7 +107,7 @@ def test_rechaza_hora_sin_zona() -> None:
 
 
 def test_logica_solo_importa_modulos_puros() -> None:
-    permitidos = {"collections.abc", "dataclasses", "datetime", "control_horario.logica"}
+    permitidos = {"collections.abc", "dataclasses", "datetime", "enum", "control_horario.logica"}
     carpeta = Path(horarios.__file__).parent
     for archivo in carpeta.glob("*.py"):
         for nodo in ast.walk(ast.parse(archivo.read_text(encoding="utf-8"))):

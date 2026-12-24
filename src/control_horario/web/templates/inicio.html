@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Control de horario de juegos</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+<main>
+  <h1>Control de horario de juegos</h1>
+
+  {% for mensaje in get_flashed_messages() %}
+  <p class="mensaje" role="status">{{ mensaje }}</p>
+  {% endfor %}
+
+  <p>Los juegos se cierran desde las <strong>{{ estado.limite.strftime("%H:%M") }}</strong>
+     hasta las <strong>{{ estado.fin.strftime("%H:%M") }}</strong>.</p>
+  {% if estado.pausa_hasta %}
+  <p>Pausa activa hasta las <strong>{{ estado.pausa_hasta.strftime("%H:%M") }}</strong>.</p>
+  {% endif %}
+
+  <section>
+    <h2>Prórroga</h2>
+    {% if estado.rechazo_prorroga %}
+    <p>{{ estado.rechazo_prorroga }}</p>
+    {% else %}
+    <p>Puedes retrasar el límite una vez esta noche.</p>
+    <form method="post" action="{{ url_for('prorroga') }}">
+      <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+      <button>Pedir prórroga</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Pausa</h2>
+    <form method="post" action="{{ url_for('pausa') }}">
+      <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+      <label for="duracion">Duración</label>
+      <select id="duracion" name="duracion">
+        <option value="30min">30 minutos</option>
+        <option value="1h">1 hora</option>
+        <option value="noche">Toda la noche</option>
+      </select>
+      <label for="contrasena">Contraseña de un adulto</label>
+      <input id="contrasena" name="contrasena" type="password" maxlength="128"
+             autocomplete="off" required>
+      <button>Pausar</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

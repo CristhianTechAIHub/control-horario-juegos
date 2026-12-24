@@ -11,6 +11,9 @@ avisos_min: [30, 10, 2]
 prorroga_min: 15
 intervalo_seg: 20
 
+# Página local: http://127.0.0.1:8765
+puerto_web: 8765
+
 juegos:
   - League of Legends.exe
   - VALORANT-Win64-Shipping.exe

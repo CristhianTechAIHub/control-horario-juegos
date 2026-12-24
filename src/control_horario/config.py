@@ -17,11 +17,13 @@ CLAVES = {
     "avisos_min",
     "prorroga_min",
     "intervalo_seg",
+    "puerto_web",
     "juegos",
 }
 AVISO_MAXIMO_MIN = 720
 INTERVALO_MAXIMO_SEG = 60  # más lento podría saltarse el aviso de 2 min
 HORA = re.compile(r"([01][0-9]|2[0-3]):([0-5][0-9])")
+PUERTO_MINIMO, PUERTO_MAXIMO = 1024, 65535
 NOMBRE_EXE = re.compile(r'[^\\/:*?"<>|\x00-\x1f]+\.exe', re.IGNORECASE)
 
 
@@ -35,6 +37,7 @@ class Config:
     avisos_min: tuple[int, ...]  # de mayor a menor
     prorroga_min: int
     intervalo_seg: int
+    puerto_web: int
     juegos: tuple[str, ...]
 
 
@@ -60,6 +63,7 @@ def interpretar_config(texto: str) -> Config:
         avisos_min=_avisos(raiz["avisos_min"]),
         prorroga_min=prorroga,
         intervalo_seg=_entero(raiz["intervalo_seg"], "intervalo_seg", INTERVALO_MAXIMO_SEG),
+        puerto_web=_entero(raiz["puerto_web"], "puerto_web", PUERTO_MAXIMO, PUERTO_MINIMO),
         juegos=_juegos(raiz["juegos"]),
     )
 
@@ -82,10 +86,10 @@ def _lista(valor: Any, nombre: str) -> list[Any]:
     return valor
 
 
-def _entero(valor: Any, nombre: str, maximo: int) -> int:
+def _entero(valor: Any, nombre: str, maximo: int, minimo: int = 1) -> int:
     # bool es subclase de int, así que "true" pasaría por 1.
-    if not isinstance(valor, int) or isinstance(valor, bool) or not 1 <= valor <= maximo:
-        raise ConfigInvalida(f"{nombre}: se esperaba un entero entre 1 y {maximo}, no {valor!r}")
+    if not isinstance(valor, int) or isinstance(valor, bool) or not minimo <= valor <= maximo:
+        raise ConfigInvalida(f"{nombre}: se esperaba un entero entre {minimo} y {maximo}, no {valor!r}")
     return valor
 
 

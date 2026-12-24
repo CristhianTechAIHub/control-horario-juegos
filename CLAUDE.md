@@ -27,7 +27,7 @@ Desde esta carpeta, en PowerShell:
 1. Lógica de horarios y configuración, con pruebas. **(hecho)**
 2. Detección y cierre de procesos, probando con un proceso ficticio lanzado por la prueba. **(hecho)**
 3. Avisos, prórroga, mensaje y log. **(hecho)**
-4. Página local y pausa con contraseña.
+4. Página local y pausa con contraseña. **(hecho)**
 5. Servicio, instalador, permisos, desinstalador y README.
 
 ## Límites que no se negocian
@@ -61,6 +61,12 @@ Desde esta carpeta, en PowerShell:
 - Servicio con inicio automático y recuperación ante fallos. Mensajes con WTSSendMessage
   en la sesión activa, sin bloquear el bucle.
 - Web solo en 127.0.0.1, con CSRF, validación del encabezado Host y límite de intentos.
+- El puerto (`puerto_web`, 8765) se abre con `SO_EXCLUSIVEADDRUSE`: waitress usa
+  `SO_REUSEADDR`, que en Windows dejaría a otro programa suplantar la página.
+- 5 contraseñas incorrectas bloquean la pausa 5 min. El límite es global, porque todas las
+  peticiones llegan de 127.0.0.1.
+- `Referrer-Policy` debe ser `same-origin`: con `no-referrer` el navegador envía
+  `Origin: null` y la comprobación de origen rechazaría los formularios.
 - Contraseña como hash Argon2, definida con un comando interactivo de administrador (getpass).
 - Programa en Program Files, con un entorno de Python (no PyInstaller, por los falsos
   positivos del antivirus). Datos en ProgramData. Solo administradores y SYSTEM pueden
@@ -83,5 +89,5 @@ Desde esta carpeta, en PowerShell:
   no se puede pedir. Se guarda en disco. Los avisos se recalculan para el nuevo límite.
 - Pausa: con contraseña, de 30 min, 1 h o toda la noche. Solo en memoria; vence al terminar
   el rango o al reiniciar el servicio. Nunca detiene el servicio. Si vence dentro del rango,
-  se avisa 10 y 2 min antes.
+  se avisa 10 y 2 min antes. Una pausa nueva reemplaza a la anterior.
 - El YAML se lee al arrancar. Si es inválido, el servicio no arranca y registra el motivo.
