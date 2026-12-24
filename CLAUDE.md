@@ -26,7 +26,7 @@ Desde esta carpeta, en PowerShell:
 
 1. Lógica de horarios y configuración, con pruebas. **(hecho)**
 2. Detección y cierre de procesos, probando con un proceso ficticio lanzado por la prueba. **(hecho)**
-3. Avisos, prórroga, mensaje y log.
+3. Avisos, prórroga, mensaje y log. **(hecho)**
 4. Página local y pausa con contraseña.
 5. Servicio, instalador, permisos, desinstalador y README.
 
@@ -51,6 +51,13 @@ Desde esta carpeta, en PowerShell:
 - `src/control_horario/adaptadores/procesos.py`: busca por nombre exacto, sin distinguir
   mayúsculas, y cierra. No usar `cmdline()` ni `environ()` de psutil: leen memoria del
   proceso.
+- `src/control_horario/bucle.py`: `Control` une lógica y adaptadores, que recibe ya
+  construidos para poder probarlo con dobles. Cerrar va siempre antes que mostrar el mensaje,
+  y un fallo al mostrarlo no detiene el bucle.
+- `estado.json` guarda solo la última noche con prórroga. Primero se escribe y luego se
+  concede. Si está dañado se registra y se ignora: como la prórroga cuenta desde el límite
+  original, repetirla no da más tiempo.
+- El log usa la zona del YAML y rota al llegar a 1 MB (3 copias).
 - Servicio con inicio automático y recuperación ante fallos. Mensajes con WTSSendMessage
   en la sesión activa, sin bloquear el bucle.
 - Web solo en 127.0.0.1, con CSRF, validación del encabezado Host y límite de intentos.
@@ -67,7 +74,8 @@ Desde esta carpeta, en PowerShell:
 - Zona fija en el YAML (`America/Lima`) y cálculo desde UTC, porque una cuenta estándar
   puede cambiar la zona horaria de Windows.
 - Avisos 30, 10 y 2 min antes, una vez cada uno y solo con un juego abierto. Si abre el
-  juego tarde, ve un solo aviso con los minutos reales.
+  juego tarde, ve un solo aviso con los minutos reales. Los avisos dados viven en memoria:
+  reiniciar la PC puede repetir el último.
 - Dentro del rango se cierra el juego y se muestra: "Ya son más de las {hora}, ve a
   descansar". `{hora}` es el límite vigente, con la prórroga incluida.
 - Prórroga: una de 15 min por noche, sin contraseña, desde 30 min antes. Cuenta desde el

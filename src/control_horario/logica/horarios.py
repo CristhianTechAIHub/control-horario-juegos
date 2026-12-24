@@ -65,12 +65,14 @@ class Horario:
 
     def noche_vigente(self, ahora: datetime) -> Noche | None:
         """Noche cuyo rango restringido contiene `ahora`, o None si se puede jugar."""
+        noche = self.noche_actual_o_proxima(ahora)
+        return noche if noche.contiene(ahora) else None
+
+    def noche_actual_o_proxima(self, ahora: datetime) -> Noche:
+        """Noche en curso o, si se puede jugar, la que empieza a continuación."""
         local = self._a_hora_local(ahora)
-        for dia in (local.date() - UN_DIA, local.date()):
-            noche = self.noche_de(dia)
-            if noche.contiene(local):
-                return noche
-        return None
+        anterior = self.noche_de(local.date() - UN_DIA)
+        return anterior if local < anterior.fin else self.noche_de(local.date())
 
     def _a_hora_local(self, ahora: datetime) -> datetime:
         if ahora.utcoffset() is None:

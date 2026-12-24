@@ -85,6 +85,15 @@ def test_noche_incluye_inicio_y_fin_concretos() -> None:
     assert noche.fin == datetime(2026, 1, 10, 7, 0, tzinfo=LIMA)
 
 
+@pytest.mark.parametrize(
+    ("dia", "hora", "esperada"),
+    [(VIE, "05:59", JUE), (VIE, "06:00", VIE), (VIE, "23:30", VIE), (SAB, "07:00", SAB)],
+)
+def test_noche_actual_o_proxima(dia: date, hora: str, esperada: date) -> None:
+    ahora = datetime.combine(dia, time.fromisoformat(hora), LIMA)
+    assert HORARIO.noche_actual_o_proxima(ahora).dia == esperada
+
+
 def test_convierte_desde_utc() -> None:
     # 03:00 UTC del jueves son las 22:00 del miércoles en Lima.
     assert HORARIO.noche_vigente(datetime(2026, 1, 8, 2, 59, tzinfo=UTC)) is None
@@ -98,7 +107,7 @@ def test_rechaza_hora_sin_zona() -> None:
 
 
 def test_logica_solo_importa_modulos_puros() -> None:
-    permitidos = {"dataclasses", "datetime", "control_horario.logica"}
+    permitidos = {"collections.abc", "dataclasses", "datetime", "control_horario.logica"}
     carpeta = Path(horarios.__file__).parent
     for archivo in carpeta.glob("*.py"):
         for nodo in ast.walk(ast.parse(archivo.read_text(encoding="utf-8"))):
