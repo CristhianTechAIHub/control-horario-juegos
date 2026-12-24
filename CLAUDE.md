@@ -25,7 +25,7 @@ Desde esta carpeta, en PowerShell:
 ## Hitos
 
 1. Lógica de horarios y configuración, con pruebas. **(hecho)**
-2. Detección y cierre de procesos, probando con un proceso ficticio lanzado por la prueba.
+2. Detección y cierre de procesos, probando con un proceso ficticio lanzado por la prueba. **(hecho)**
 3. Avisos, prórroga, mensaje y log.
 4. Página local y pausa con contraseña.
 5. Servicio, instalador, permisos, desinstalador y README.
@@ -48,6 +48,9 @@ Desde esta carpeta, en PowerShell:
   nada de Windows; una prueba lo comprueba.
 - `src/control_horario/config.py`: lectura y validación del YAML.
 - Los adaptadores (procesos, mensajes, web, servicio) van fuera de `logica/`.
+- `src/control_horario/adaptadores/procesos.py`: busca por nombre exacto, sin distinguir
+  mayúsculas, y cierra. No usar `cmdline()` ni `environ()` de psutil: leen memoria del
+  proceso.
 - Servicio con inicio automático y recuperación ante fallos. Mensajes con WTSSendMessage
   en la sesión activa, sin bloquear el bucle.
 - Web solo en 127.0.0.1, con CSRF, validación del encabezado Host y límite de intentos.
