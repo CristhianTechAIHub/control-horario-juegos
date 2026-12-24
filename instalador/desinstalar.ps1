@@ -14,7 +14,7 @@ if ((Read-Host 'Escribe SI para continuar') -ne 'SI') { Write-Host 'Cancelado.';
 $servicio = Get-Service $Nombre -ErrorAction SilentlyContinue
 if ($servicio) {
     if ($servicio.Status -ne 'Stopped') {
-        Stop-Service $Nombre
+        $servicio.Stop()
         $servicio.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(30))
     }
     & "$env:SystemRoot\System32\sc.exe" delete $Nombre | Out-Null

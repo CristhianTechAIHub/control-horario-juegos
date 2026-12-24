@@ -49,9 +49,11 @@ Write-Host "  Datos:    $Datos"
 if ((Read-Host 'Escribe SI para continuar') -ne 'SI') { Write-Host 'Cancelado.'; exit 1 }
 
 $servicio = Get-Service $Nombre -ErrorAction SilentlyContinue
-if ($servicio) {
-    Stop-Service $Nombre
+if ($servicio -and $servicio.Status -ne 'Stopped') {
+    # No se usa Stop-Service: da error con la primera versión, que no avisaba al detenerse.
+    $servicio.Stop()
     $servicio.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(30))
+    Start-Sleep -Seconds 2  # Windows tarda un momento en soltar los archivos
 }
 
 # Programa: se reemplaza completo.

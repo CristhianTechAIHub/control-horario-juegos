@@ -6,6 +6,7 @@ from threading import Event
 
 import pywintypes
 import servicemanager
+import win32service
 import win32serviceutil
 import winerror
 
@@ -14,6 +15,7 @@ from control_horario.config import ConfigInvalida
 from control_horario.principal import funcionar
 
 NOMBRE = "ControlHorarioJuegos"  # debe coincidir con instalar.ps1
+ESPERA_PARADA_MS = 15_000
 
 
 class Servicio(win32serviceutil.ServiceFramework):
@@ -25,6 +27,8 @@ class Servicio(win32serviceutil.ServiceFramework):
         self._parada = Event()
 
     def SvcStop(self) -> None:
+        # Sin este aviso, Stop-Service cree que la parada falló.
+        self.ReportServiceStatus(win32service.SERVICE_STOP_PENDING, waitHint=ESPERA_PARADA_MS)
         self._parada.set()
 
     SvcShutdown = SvcStop

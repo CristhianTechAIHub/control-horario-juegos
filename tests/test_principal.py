@@ -117,3 +117,18 @@ def test_los_guiones_aislan_python(guion: str) -> None:
     """Sin -I se cargarían paquetes de la carpeta personal de quien lo ejecuta."""
     texto = (RAIZ / "instalador" / guion).read_text(encoding="utf-8-sig")
     assert texto.count("-m control_horario.") == texto.count("-I -m control_horario.") > 0
+
+
+def test_el_servicio_avisa_a_windows_antes_de_parar(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Sin el aviso, Stop-Service y el instalador daban error al actualizar."""
+    instancia = servicio.Servicio.__new__(servicio.Servicio)  # sin registrarlo en Windows
+    instancia._parada = Event()
+    avisos: list[tuple[int, bool]] = []
+
+    def informar(estado: int, waitHint: int) -> None:
+        avisos.append((estado, instancia._parada.is_set()))
+
+    monkeypatch.setattr(instancia, "ReportServiceStatus", informar)
+    instancia.SvcStop()
+    assert avisos == [(servicio.win32service.SERVICE_STOP_PENDING, False)]
+    assert instancia._parada.is_set()
