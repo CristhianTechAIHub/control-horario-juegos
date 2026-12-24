@@ -1,0 +1,18 @@
+# Las horas van entre comillas y en formato de 24 horas.
+# El día corresponde al INICIO del rango: el sábado a las 00:30 aún se aplica
+# el horario del viernes.
+zona_horaria: America/Lima
+
+horarios:
+  domingo_a_jueves: { inicio: "22:00", fin: "06:00" }
+  viernes_y_sabado: { inicio: "23:30", fin: "07:00" }
+
+avisos_min: [30, 10, 2]
+prorroga_min: 15
+intervalo_seg: 20
+
+juegos:
+  - League of Legends.exe
+  - VALORANT-Win64-Shipping.exe
+  - left4dead2.exe
+  - REPO.exe
